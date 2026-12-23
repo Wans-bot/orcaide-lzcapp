@@ -1,0 +1,38 @@
+name: build-image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载上游资产
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p _dl
+          gh release download v1.4.321 -R stablyai/orca \
+            -p orca-server-linux-x64.tar.gz -p orca-ide_1.4.321_amd64.deb -D _dl
+          sha256sum _dl/*
+      - name: 解包 renderer
+        run: |
+          set -euo pipefail
+          mkdir -p deb
+          dpkg-deb -x _dl/orca-ide_1.4.321_amd64.deb deb
+          ls -l deb/opt/Orca/resources/app.asar.unpacked/out/renderer | head
+      - name: 组装 build context
+        run: ./assemble.sh _dl/orca-server-linux-x64.tar.gz deb/opt/Orca/resources/app.asar.unpacked/out/renderer
+      - name: 构建并推送镜像
+        env:
+          IMG: ttl.sh/wans-orcaide-1321-7c4e9a21b6d3:6h
+        run: |
+          set -euo pipefail
+          docker build --cpu-period=100000 --cpu-quota=190000 -t "$IMG" .
+          docker push "$IMG"
