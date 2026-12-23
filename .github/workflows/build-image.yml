@@ -28,7 +28,7 @@ jobs:
           dpkg-deb -x _dl/orca-ide_1.4.321_amd64.deb deb
           ls -l deb/opt/Orca/resources/app.asar.unpacked/out/renderer | head
       - name: 组装 build context
-        run: ./assemble.sh _dl/orca-server-linux-x64.tar.gz deb/opt/Orca/resources/app.asar.unpacked/out/renderer
+        run: sh ./assemble.sh _dl/orca-server-linux-x64.tar.gz deb/opt/Orca/resources/app.asar.unpacked/out/renderer
       - name: 构建并推送镜像
         env:
           IMG: ttl.sh/wans-orcaide-1321-7c4e9a21b6d3:6h
