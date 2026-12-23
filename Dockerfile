@@ -1,6 +1,6 @@
 # orcad 是无界面服务端，不依赖 GTK/X11 那套桌面库（ldd 只用到 libc/stdc++/m/util），
 # 所以直接用官方 node 基底省掉一整套桌面依赖的下载。
-FROM docker.1ms.run/library/node:24-bookworm-slim
+FROM registry.lazycat.cloud/wans/library/node:0f8ad8e17af8f4e9
 
 ENV DEBIAN_FRONTEND=noninteractive TZ=Asia/Shanghai
 
